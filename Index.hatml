@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranu Wadiwa</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #f1f1f1;
+  text-align: center;
+}
+header {
+  background: #673ab7;
+  color: white;
+  padding: 25px;
+}
+.box {
+  background: white;
+  margin: 15px;
+  padding: 20px;
+  border-radius: 12px;
+}
+button {
+  background: #673ab7;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Ranu Wadiwa</h1>
+<p>My Photo & Video Website</p>
+</header>
+
+<div class="box">
+<h2>📸 Photo Upload</h2>
+<input type="file" accept="image/*">
+</div>
+
+<div class="box">
+<h2>🎥 Video Upload</h2>
+<input type="file" accept="video/*">
+</div>
+
+<div class="box">
+<h2>My Gallery</h2>
+<div id="gallery"></div>
+</div>
+
+<script>
+document.querySelectorAll('input').forEach(input => {
+input.onchange = function() {
+const file = this.files[0];
+if (!file) return;
+
+const url = URL.createObjectURL(file);
+let item;
+
+if (file.type.startsWith('image/')) {
+item = document.createElement('img');
+item.style.width = '100%';
+} else if (file.type.startsWith('video/')) {
+item = document.createElement('video');
+item.controls = true;
+item.style.width = '100%';
+} else return;
+
+item.src = url;
+document.getElementById('gallery').appendChild(item);
+};
+});
+</script>
+
+</body>
+</html>
