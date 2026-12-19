@@ -1,166 +1,228 @@
-<!DOCTYPE html><html lang="hi">
+<!DOCTYPE html>
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANUR MOTU SAMOSA GAME</title><style>
+<title>DEVIL ESCAPE</title>
+
+<style>
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#172554;
+ background:#100719;
+ color:white;
  font-family:Arial;
  text-align:center;
- color:white;
 }
-h2{color:#ffdf00}
+h1{color:#ff3030;text-shadow:0 0 15px red}
 #game{
- position:relative;
- width:100%;
- max-width:700px;
+ width:95%;
+ max-width:850px;
  height:400px;
- margin:auto;
+ margin:15px auto;
+ position:relative;
  overflow:hidden;
- background:linear-gradient(#72d5ff 65%,#55b947 65%);
- border:4px solid white;
-}
-#sun{
- position:absolute;
- top:20px;right:30px;
- font-size:45px;
+ background:linear-gradient(#210c39,#631b29);
+ border:3px solid #ff3434;
+ border-radius:12px;
 }
 #ground{
  position:absolute;
  bottom:0;
- height:12px;
- background:#714522;
  width:100%;
+ height:55px;
+ background:#27202e;
+ border-top:5px solid #ff5b20;
 }
 #player{
  position:absolute;
- bottom:12px;
- left:45px;
- font-size:65px;
- z-index:5;
+ bottom:55px;
+ left:55px;
+ font-size:42px;
 }
-#patlu{
+#devil{
  position:absolute;
- bottom:12px;
- left:115px;
- font-size:55px;
+ bottom:55px;
+ left:5px;
+ font-size:42px;
 }
-#samosa{
+.obstacle{
  position:absolute;
- top:220px;
- right:0;
- font-size:35px;
+ bottom:55px;
+ font-size:38px;
 }
-#obstacle{
- position:absolute;
- bottom:12px;
- right:-60px;
- font-size:40px;
-}
-#score{
- padding:12px;
- font-size:20px;
+#info{
+ font-size:18px;
+ margin:10px;
 }
 button{
+ background:#e52b36;
+ color:white;
  border:0;
- border-radius:12px;
- padding:13px 24px;
- margin:7px;
- background:#ffb800;
+ padding:14px 25px;
+ border-radius:10px;
  font-size:18px;
+ margin:7px;
  font-weight:bold;
 }
-#controls{margin-top:10px}
-</style></head><body><h2>🥟 ANUR MOTU SAMOSA GAME 🥟</h2><div id="score">
-⭐ Score: <span id="points">0</span>
-&nbsp; ❤️ Energy: <span id="energy">100</span>
-</div><div id="game">
- <div id="sun">☀️</div>
+#controls{
+ display:flex;
+ justify-content:center;
+ gap:25px;
+}
+#message{
+ font-size:22px;
+ color:#ffcf40;
+ margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>😈 DEVIL ESCAPE 🔥</h1>
+
+<div id="info">
+Level: <span id="level">1</span>
+&nbsp; Score: <span id="score">0</span>
+</div>
+
+<div id="game">
+ <div id="devil">😈</div>
  <div id="player">🏃</div>
- <div id="patlu">👨</div>
- <div id="samosa">🥟</div>
- <div id="obstacle">🪨</div>
  <div id="ground"></div>
-</div><div id="controls">
- <button onclick="jump()">⬆️ JUMP</button>
- <button onclick="eat()">🥟 SAMOSA KHAO</button>
- <button onclick="restart()">🔄 RESTART</button>
-</div><script>
-let score=0;
-let energy=100;
+</div>
+
+<div id="message">Devil से बचकर भागो!</div>
+
+<div id="controls">
+ <button onclick="jump()">⬆ JUMP</button>
+ <button onclick="startGame()">▶ PLAY</button>
+</div>
+
+<button onclick="restart()">🔄 RESTART</button>
+
+<script>
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+const devil=document.getElementById("devil");
+
+let y=0;
+let velocity=0;
 let jumping=false;
-let gameOver=false;
-let samosaX=700;
-let obstacleX=750;
-let player=document.getElementById("player");
-let samosa=document.getElementById("samosa");
-let obstacle=document.getElementById("obstacle");
+let running=false;
+let level=1;
+let score=0;
+let devilX=5;
+let playerX=55;
+let obstacles=[];
+let speed=4;
+let frame=0;
 
 function jump(){
- if(jumping || gameOver)return;
+ if(!running || jumping)return;
  jumping=true;
- player.style.bottom="130px";
- setTimeout(()=>{
- player.style.bottom="12px";
- jumping=false;
- },650);
+ velocity=14;
 }
 
-function eat(){
- if(gameOver)return;
- energy=Math.min(100,energy+20);
- document.getElementById("energy").innerText=energy;
- score+=5;
- document.getElementById("points").innerText=score;
+function startGame(){
+ if(running)return;
+ running=true;
+ document.getElementById("message").innerText="भागो! Devil पीछे है!";
+ loop();
 }
 
 function restart(){
- location.reload();
+ running=false;
+ level=1;
+ score=0;
+ y=0;
+ devilX=5;
+ playerX=55;
+ jumping=false;
+ obstacles.forEach(o=>o.remove());
+ obstacles=[];
+ update();
+ player.style.bottom="55px";
+ devil.style.left="5px";
+ document.getElementById("message").innerText="फिर से शुरू करो!";
 }
 
-document.addEventListener("keydown",function(e){
- if(e.code==="Space" || e.code==="ArrowUp")jump();
+function update(){
+ document.getElementById("level").innerText=level;
+ document.getElementById("score").innerText=score;
+}
+
+function createObstacle(){
+ let o=document.createElement("div");
+ o.className="obstacle";
+ o.innerText=Math.random()>.5?"🔥":"🕳️";
+ o.style.left=game.clientWidth+"px";
+ game.appendChild(o);
+ obstacles.push(o);
+}
+
+function loop(){
+ if(!running)return;
+
+ frame++;
+
+ if(jumping){
+  y+=velocity;
+  velocity-=0.7;
+  if(y<=0){
+   y=0;
+   jumping=false;
+  }
+ }
+ player.style.bottom=(55+y)+"px";
+
+ if(frame%85===0)createObstacle();
+
+ obstacles.forEach((o,i)=>{
+  let x=parseFloat(o.style.left)-speed;
+  o.style.left=x+"px";
+
+  if(x<playerX+35 && x>playerX-25 && y<35){
+   running=false;
+   document.getElementById("message").innerText="💀 GAME OVER! Restart दबाओ";
+  }
+
+  if(x<-50){
+   o.remove();
+   obstacles.splice(i,1);
+   score+=10;
+   update();
+  }
+ });
+
+ devilX+=0.35;
+ devil.style.left=devilX+"px";
+
+ if(frame%700===0){
+  level++;
+  speed+=0.4;
+  document.getElementById("message").innerText="🔥 LEVEL "+level;
+  if(level>20){
+   running=false;
+   document.getElementById("message").innerText="🏆 YOU WIN! सभी लेवल पूरे!";
+  }
+ }
+ update();
+
+ if(running)requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp")jump();
 });
 
-function moveGame(){
- if(gameOver)return;
+game.addEventListener("touchstart",e=>{
+ if(running)jump();
+});
 
- samosaX-=5;
- obstacleX-=6;
+update();
+</script>
 
- if(samosaX< -50)samosaX=700;
- if(obstacleX< -60)obstacleX=750;
-
- samosa.style.right=(700-samosaX)+"px";
- obstacle.style.right=(700-obstacleX)+"px";
-
- let p=player.getBoundingClientRect();
- let s=samosa.getBoundingClientRect();
- let o=obstacle.getBoundingClientRect();
-
- if(p.left<s.right && p.right>s.left &&
- p.top<s.bottom && p.bottom>s.top){
- score+=10;
- samosaX=700;
- document.getElementById("points").innerText=score;
- }
-
- if(p.left<o.right && p.right>o.left &&
- p.top<o.bottom && p.bottom>o.top){
- if(!jumping){
- energy-=20;
- document.getElementById("energy").innerText=energy;
- obstacleX=750;
- if(energy<=0){
- gameOver=true;
- alert("GAME OVER! Your Score: "+score);
- }
- }
- }
-}
-
-setInterval(moveGame,30);
-</script></body>
+</body>
 </html>
